@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AgriLinear Quest - Misi Agribisnis</title>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{--bg:#12122a;--card:#1e1e42;--ink:#f4f4ff;--mut:#9a9acb;--acc:#ffd23f;--r:16px}
 *{box-sizing:border-box;margin:0}
@@ -37,131 +36,98 @@ button.sec{background:#3a3a7a;color:var(--ink)}button:disabled{opacity:.5;cursor
 </head>
 <body><div id="app"></div>
 <script>
-// ====== BANK SOAL (Fungsi Linier y = a + bx, kasus agribisnis) ======
-const Q=[
-{c:"Pretest Panen Raya",e:"🌾",t:15,q:"Gudang menerima 1 ton + 1 ton gabah, lalu dikurangi 1 x 0 ton susut.\nBerapa total gabah (ton)? (1 + 1 - 1 x 0)",o:["2","0","1","3"],a:0,x:"Perkalian dikerjakan dulu: 1 x 0 = 0, sehingga 1 + 1 - 0 = 2."},
-{c:"Kasus: Biaya Usaha Tani Cabai",e:"🌶️",t:25,q:"Biaya usaha tani cabai: y = 4 + 3x (y juta rupiah, x luas lahan dalam hektar).\nBerapa biaya untuk lahan 5 ha?",o:["Rp15 juta","Rp19 juta","Rp23 juta","Rp27 juta"],a:1,x:"y = 4 + 3(5) = 19 juta. Nilai a = 4 adalah biaya tetap (titik potong sumbu y)."},
-{c:"Kasus: Stok Pupuk Cair",e:"🧪",t:25,q:"Stok pupuk cair: y = 120 - 6x (y liter, x hari).\nKapan pupuk habis?",o:["Hari ke-15","Hari ke-18","Hari ke-20","Hari ke-24"],a:2,x:"Habis berarti y = 0, maka 0 = 120 - 6x, x = 20. Kemiringan -6 = stok berkurang 6 liter per hari."},
-{c:"Macam Kemiringan",e:"📉",t:15,q:"Saat panen raya, harga cabai turun terus dari minggu ke minggu. Kemiringan garis harganya...",o:["Positif (b > 0)","Negatif (b < 0)","Nol","Tak tentu"],a:1,x:"Garis turun ke kanan berarti b < 0 (kemiringan negatif)."},
-{c:"Kasus: Stok Awal Pakan Ayam",e:"🐔",t:20,q:"Stok pakan ayam: y = 9 - 3x (y ton, x minggu).\nStok awal peternakan adalah titik potong sumbu y. Berapa stok awalnya?",o:["-3 ton","3 ton","9 ton","0 ton"],a:2,x:"Titik potong sumbu y diperoleh saat x = 0, jadi y = 9 ton."},
-{c:"Kasus: Dosis Pupuk Padi",e:"🌱",t:20,q:"Hasil panen y = 2x + 3 (y ton, x kuintal pupuk).\nBerapa a (hasil tanpa pupuk) dan b (gradien)?",o:["a = 2, b = 3","a = 3, b = 2","a = 3, b = 3","a = 2, b = 2"],a:1,x:"Tulis ulang y = 3 + 2x. a = 3 ton tanpa pupuk, b = 2 ton tambahan hasil tiap 1 kuintal pupuk."},
-{c:"Kasus: Upah Buruh Tani",e:"👩‍🌾",t:25,q:"Upah buruh: y = 40 + 20x (y ribu rupiah, x jam lembur).\nJika lembur 5 jam, upahnya...",o:["Rp100.000","Rp120.000","Rp140.000","Rp160.000"],a:2,x:"y = 40 + 20(5) = 140 ribu."},
-{c:"Metode Dua Titik: Harga Cabai",e:"📍",t:40,q:"Harga cabai (puluh ribu Rp/kg): minggu ke-3 = 4 dan minggu ke-4 = 3.\nTitik A(3, 4) dan B(4, 3). Persamaan tren harganya?",o:["y = 7 - x","y = x + 1","y = -x + 1","y = 7 + x"],a:0,x:"Gradien = (3-4)/(4-3) = -1. y - 4 = -1(x - 3) menghasilkan y = 7 - x."},
-{c:"Kasus: Respons Pupuk Jagung",e:"🌽",t:40,q:"Pupuk 4 kuintal menghasilkan 5 ton, pupuk 8 kuintal menghasilkan 13 ton.\nTitik A(4, 5) dan B(8, 13). Persamaan hasil panennya?",o:["y = 2x - 3","y = 2x + 3","y = x + 1","y = 3x - 7"],a:0,x:"Gradien = (13-5)/(8-4) = 2. y - 5 = 2(x - 4) menghasilkan y = 2x - 3."},
-{c:"Satu Titik + Kemiringan",e:"🎯",t:35,q:"Peternak mencatat pakan ayam minggu ke-2 sebanyak 7 kg dan naik 3 kg tiap minggu.\nGaris melalui (2, 7) dengan m = 3. Persamaannya?",o:["y = 3x + 1","y = 3x + 7","y = 3x - 1","y = 2x + 3"],a:0,x:"y - 7 = 3(x - 2) menghasilkan y = 3x + 1."},
-{c:"Detektif Garis: Pemasok Pupuk",e:"🕵️",t:25,q:"Harga Pemasok 1: y = 2x + 1, Pemasok 2: y = 2x - 4.\nHubungan kedua garis harga?",o:["Berimpit","Sejajar","Berpotongan","Tegak lurus"],a:1,x:"Gradien sama (2) tetapi titik potong sumbu y beda, jadi sejajar. Selisih harga selalu tetap."},
-{c:"Detektif Garis: Tata Lahan",e:"🗺️",t:30,q:"Saluran irigasi: y = 2x + 1, jalan usaha tani: y = -1/2 x + 3.\nHubungan kedua garis?",o:["Sejajar","Berimpit","Tegak lurus","Berpotongan biasa"],a:2,x:"Hasil kali gradien: 2 x (-1/2) = -1, maka tegak lurus."},
-{c:"Kasus: Titik Impas Panen",e:"⚖️",t:30,q:"Keuntungan: y = 2x - 10 (y juta rupiah, x ton hasil terjual).\nBerapa ton agar titik impas (y = 0, potong sumbu x)?",o:["5 ton","10 ton","-5 ton","2 ton"],a:0,x:"0 = 2x - 10, maka x = 5. Titik potong sumbu x = (5, 0), yaitu titik impas (BEP)."},
-{c:"Bentuk Tersembunyi: Lahan",e:"🧩",t:35,q:"Kendala lahan: 4y + 8x - 20 = 0 (x ha padi, y ha jagung).\nBerapa titik potong sumbu y?",o:["-2","5","20","4"],a:1,x:"4y = 20 - 8x, y = 5 - 2x. Titik potong sumbu y = 5, gradien = -2."},
-{c:"BOSS: Duel Sewa Traktor",e:"🚜",t:60,q:"Sewa Traktor A: y = 10 + 2x\nSewa Traktor B: y = 4 + 3x (y ratus ribu rupiah, x hari).\nPada hari ke berapa biayanya SAMA?",o:["Hari ke-4","Hari ke-5","Hari ke-6","Hari ke-8"],a:2,x:"10 + 2x = 4 + 3x, maka 6 = x. Di titik ini kedua garis berpotongan! Sebelum hari ke-6, B lebih murah."}
-];
-const CFG={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
-{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
+// ====== ISI DENGAN URL WEB APP APPS SCRIPT (berakhiran /exec) ======
+const GAS_URL="https://script.google.com/macros/s/AKfycbzSjbYapY79j6Pq2mCJLk0xhuV-9VC48pt8DZG5BssaD-Y49xW9B3jyZkdKpCh5mVXzmw/exec";
+// ===================================================================
 const SH=["▲","◆","●","■"],$=s=>document.querySelector(s),app=$('#app'),show=h=>app.innerHTML=h;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const medal=i=>["🥇","🥈","🥉"][i]||(i+1);
 const rows=(l,n)=>l.slice(0,n).map((p,i)=>`<div class="row"><b>${medal(i)}</b><span>${esc(p.name)}</span><b>${p.score}</b></div>`).join('');
+let off=0,TM=[];const clearT=()=>{TM.forEach(clearInterval);TM=[]};
+const left=st=>Math.max(0,Math.ceil((st.deadline-(Date.now()+off))/1000));
+const fail=m=>{clearT();show(`<div class="card"><h2>😕 ${esc(m)}</h2><button onclick="home()">Kembali</button></div>`)};
+const ready=()=>{if(!/^https:\/\/script\.google\.com\//.test(GAS_URL)){show(`<div class="card"><h2>⚙️ URL Apps Script belum diatur</h2><p class="mut">Isi GAS_URL di bagian atas script index.html dengan URL Web App hasil deploy.</p><button onclick="home()">Kembali</button></div>`);return false}return true};
+async function api(a,o={}){const u=new URL(GAS_URL);u.searchParams.set('a',a);for(const k in o)u.searchParams.set(k,o[k]);
+ const j=await(await fetch(u.toString())).json();if(j.err)throw new Error(j.err);return j}
 
 function home(){
- const j=new URLSearchParams(location.search).get('join')||'';
+ clearT();const j=new URLSearchParams(location.search).get('join')||'';
  show(`<div class="logo">🌾</div><h1 class="center">AgriLinear Quest</h1>
  <p class="center mut">Misi Agribisnis - game kelas Fungsi Linier</p>
  <div class="card"><h2>Gabung Game</h2>
  <input id="nm" placeholder="Nama kamu" maxlength="14"><input id="cd" placeholder="Kode game" inputmode="numeric" value="${esc(j)}">
  <button id="go">Masuk!</button></div>
- <div class="card"><h2>Guru / Host</h2><p class="mut">Buka di laptop/proyektor. Siswa join dari HP dengan kode.</p>
+ <div class="card"><h2>Dosen / Host</h2><p class="mut">Buka di laptop/proyektor. Mahasiswa join dari HP dengan kode.</p>
  <button class="sec" id="hs">Buat Game Baru</button></div>`);
  $('#hs').onclick=host;
  $('#go').onclick=()=>{const n=$('#nm').value.trim(),c=$('#cd').value.trim();if(!n||!c)return alert('Isi nama dan kode dulu ya');join(c,n)};
 }
 
 // ====== HOST ======
-function host(){
- const code=String(Math.floor(10000+Math.random()*90000)),P={};let qi=-1,timer,deadline=0,open=false;
- const peer=new Peer('linq-'+code,CFG);
- peer.on('error',e=>{if(e.type==='unavailable-id')host();else show(`<div class="card"><h2>Gagal terhubung ke server</h2><p class="mut">${e.type==='browser-incompatible'?'Browser ini memblokir WebRTC (biasanya karena ekstensi privasi/VPN atau pengaturan browser). Coba jendela Incognito (Ctrl+Shift+N), nonaktifkan ekstensi pemblokir WebRTC, atau pakai Edge/Firefox.':esc(e.type)+'. Cek internet lalu muat ulang.'}</p><button onclick="home()">Kembali</button></div>`)});
- peer.on('open',lobby);
- peer.on('connection',c=>{
-  c.on('data',m=>{
-   if(m.t==='join'){if(qi>=0){c.send({t:'no',m:'Game sudah dimulai'});return}
-    P[c.peer]={name:String(m.name||'Pemain').slice(0,14),score:0,streak:0,c,ans:null};c.send({t:'ok'});lobby()}
-   else if(m.t==='a'&&open&&m.q===qi){const p=P[c.peer];if(p&&p.ans==null&&m.v>=0&&m.v<4){p.ans=m.v;p.at=Date.now();upd();if(Object.values(P).every(x=>x.ans!=null))reveal()}}
-  });
-  c.on('close',()=>{if(qi<0&&P[c.peer]){delete P[c.peer];lobby()}});
- });
- const list=()=>Object.values(P),rank=()=>list().sort((a,b)=>b.score-a.score);
- const bc=m=>list().forEach(p=>p.c.send(m));
- function lobby(){
-  const link=location.origin+location.pathname+'?join='+code,n=list().length;
-  show(`<div class="center mut">Buka <b>${esc(link)}</b> atau masukkan kode:</div><div class="code">${code}</div>
-  <div class="card"><div class="center mut">${n} pemain bergabung</div><div class="chips">${list().map(p=>`<span class="chip">${esc(p.name)}</span>`).join('')||'<span class="mut">Menunggu pemain...</span>'}</div></div>
-  <button id="st" ${n?'':'disabled'}>Mulai Game (${Q.length} misi)</button>`);
-  $('#st').onclick=next;
+async function host(){
+ if(!ready())return;clearT();
+ show('<div class="logo">⏳</div><h2 class="center">Membuat game...</h2>');
+ let c;try{c=await api('create')}catch(e){return fail('Gagal membuat game: '+e.message)}
+ const code=c.code,hk=c.hk;let st=null,key='',busy=false;
+ const go=async()=>{if(busy)return;busy=true;try{await api('next',{code,hk});await poll()}catch(e){alert(e.message)}busy=false};
+ async function poll(){try{st=await api('state',{code,hk});off=st.now-Date.now()}catch(e){return}
+  const k=st.phase+st.qi+(st.phase==='lobby'?'-'+st.np:'');
+  if(k!==key){key=k;draw()}else upd()}
+ function upd(){const t=$('#tm'),a=$('#cnt');if(t&&st.phase==='q')t.textContent=left(st);if(a)a.textContent=st.answered+'/'+st.np+' menjawab'}
+ function draw(){
+  if(st.phase==='lobby'){const link=location.origin+location.pathname+'?join='+code;
+   show(`<div class="center mut">Buka <b>${esc(link)}</b> atau masukkan kode:</div><div class="code">${code}</div>
+   <div class="card"><div class="center mut">${st.np} pemain bergabung</div><div class="chips">${st.names.map(n=>`<span class="chip">${esc(n)}</span>`).join('')||'<span class="mut">Menunggu pemain...</span>'}</div></div>
+   <button id="st" ${st.np?'':'disabled'}>Mulai Game (${st.n} misi)</button>`);
+   $('#st').onclick=go}
+  else if(st.phase==='q'){const q=st.q;
+   show(`<div class="top"><span>Misi ${st.qi+1}/${st.n}</span><span class="mut" id="cnt"></span><span class="tm" id="tm">${q.t}</span></div>
+   <span class="case">${q.e} ${esc(q.c)}</span><h2 style="font-size:2rem">${esc(q.q)}</h2>
+   <div class="opts">${q.o.map((t,k)=>`<div class="opt o${k}" style="border-radius:12px">${SH[k]} ${esc(t)}</div>`).join('')}</div>`);upd()}
+  else if(st.phase==='reveal'){const q=st.q,mx=Math.max(1,...st.cnt);
+   show(`<span class="case">${q.e} ${esc(q.c)}</span><h2>${esc(q.q)}</h2>
+   <div class="card">${q.o.map((t,k)=>`<div><div class="top"><span>${k==st.a?'✅':''} ${SH[k]} ${esc(t)}</span><span>${st.cnt[k]}</span></div><div class="bar" style="width:${st.cnt[k]/mx*100}%;opacity:${k==st.a?1:.35}"></div></div>`).join('')}
+   <p class="mut">${esc(st.x)}</p></div><div class="card"><b>Klasemen sementara</b>${rows(st.top,5)}</div>
+   <button id="nx">${st.qi+1>=st.n?'Lihat Hasil Akhir 🏆':'Misi Berikutnya ➜'}</button>`);
+   $('#nx').onclick=go}
+  else{const r=st.board,o=[1,0,2].filter(i=>r[i]);
+   show(`<h1 class="center">🏆 Skor Tertinggi!</h1>
+   <div class="pod">${o.map(i=>`<div class="p${i+1}"><div style="background:none;font-size:2rem">${medal(i)}</div>${esc(r[i].name)}<br>${r[i].score}</div>`).join('')}</div>
+   <div class="card"><b>Papan Peringkat</b>${rows(r,100)}</div>
+   <p class="center mut">Hasil juga tersimpan di sheet "Hasil" pada Google Sheet kamu.</p>
+   <button onclick="location.href=location.pathname">Main Lagi</button>`);clearT()}
  }
- function next(){qi++;qi>=Q.length?end():ask()}
- function ask(){
-  const q=Q[qi];open=true;list().forEach(p=>p.ans=null);deadline=Date.now()+q.t*1000;
-  bc({t:'q',i:qi,n:Q.length,c:q.c,e:q.e,q:q.q,o:q.o,lim:q.t});
-  show(`<div class="top"><span>Misi ${qi+1}/${Q.length}</span><span class="mut" id="cnt"></span><span class="tm" id="tm">${q.t}</span></div>
-  <span class="case">${q.e} ${esc(q.c)}</span><h2 style="font-size:2rem">${esc(q.q)}</h2>
-  <div class="opts">${q.o.map((t,k)=>`<div class="opt o${k}" style="border-radius:12px">${SH[k]} ${esc(t)}</div>`).join('')}</div>`);
-  upd();clearInterval(timer);
-  timer=setInterval(()=>{const l=Math.max(0,Math.ceil((deadline-Date.now())/1000));const e=$('#tm');if(e)e.textContent=l;if(l<=0)reveal()},250);
- }
- function upd(){const e=$('#cnt');if(e)e.textContent=list().filter(p=>p.ans!=null).length+'/'+list().length+' menjawab'}
- function reveal(){
-  if(!open)return;open=false;clearInterval(timer);const q=Q[qi],cnt=[0,0,0,0];
-  list().forEach(p=>{p.ok=p.ans===q.a;if(p.ans!=null)cnt[p.ans]++;let pts=0;
-   if(p.ok){p.streak++;pts=Math.round(500+500*Math.max(0,deadline-p.at)/(q.t*1000))+Math.min(p.streak-1,3)*100}else p.streak=0;
-   p.pts=pts;p.score+=pts});
-  const r=rank();r.forEach((p,i)=>p.c.send({t:'r',ok:p.ok,pts:p.pts,total:p.score,rank:i+1,n:r.length,a:q.a,x:q.x,s:p.streak}));
-  const mx=Math.max(1,...cnt);
-  show(`<span class="case">${q.e} ${esc(q.c)}</span><h2>${esc(q.q)}</h2>
-  <div class="card">${q.o.map((t,k)=>`<div><div class="top"><span>${k==q.a?'✅':''} ${SH[k]} ${esc(t)}</span><span>${cnt[k]}</span></div><div class="bar" style="width:${cnt[k]/mx*100}%;opacity:${k==q.a?1:.35}"></div></div>`).join('')}
-  <p class="mut">${esc(q.x)}</p></div><div class="card"><b>Klasemen sementara</b>${rows(r,5)}</div>
-  <button id="nx">${qi+1>=Q.length?'Lihat Hasil Akhir 🏆':'Misi Berikutnya ➜'}</button>`);
-  $('#nx').onclick=next;
- }
- function end(){
-  const r=rank();r.forEach((p,i)=>p.c.send({t:'end',rank:i+1,total:p.score,board:r.slice(0,5).map(x=>({name:x.name,score:x.score}))}));
-  const o=[1,0,2].filter(i=>r[i]);
-  show(`<h1 class="center">🏆 Skor Tertinggi!</h1>
-  <div class="pod">${o.map(i=>`<div class="p${i+1}"><div style="background:none;font-size:2rem">${medal(i)}</div>${esc(r[i].name)}<br>${r[i].score}</div>`).join('')}</div>
-  <div class="card"><b>Papan Peringkat</b>${rows(r,50)}</div><button onclick="location.href=location.pathname">Main Lagi</button>`);
-  peer.on('connection',()=>{});
- }
+ poll();TM.push(setInterval(poll,1500),setInterval(upd,250));
 }
 
 // ====== PEMAIN ======
-function join(code,name){
- show(`<div class="logo">⏳</div><h2 class="center">Menghubungkan ke game ${esc(code)}...</h2>`);
- const peer=new Peer(undefined,CFG);let ok=false,tl=0,tmr;
- const fail=m=>show(`<div class="card"><h2>😕 ${esc(m)}</h2><button onclick="home()">Coba lagi</button></div>`);
- setTimeout(()=>{if(!ok)fail('Tidak bisa terhubung. Cek kode game dan internet.')},20000);
- peer.on('error',e=>{if(!ok)fail(e.type==='browser-incompatible'?'Browser memblokir WebRTC. Coba Incognito atau browser lain.':'Game tidak ditemukan.')});
- peer.on('open',()=>{const c=peer.connect('linq-'+code,{reliable:true});
-  c.on('open',()=>c.send({t:'join',name}));
-  c.on('close',()=>fail('Koneksi terputus.'));
-  c.on('data',m=>{
-   if(m.t==='ok'){ok=true;show(`<div class="logo">✅</div><h2 class="center">Hai ${esc(name)}! Kamu sudah masuk.</h2><p class="center mut">Lihat layar guru, game segera dimulai.</p>`)}
-   else if(m.t==='no')fail(m.m);
-   else if(m.t==='q'){clearInterval(tmr);tl=m.lim;
-    show(`<div class="top"><span>Misi ${m.i+1}/${m.n}</span><span class="tm" id="tm">${tl}</span></div><span class="case">${m.e} ${esc(m.c)}</span><h2>${esc(m.q)}</h2>
-    <div class="opts">${m.o.map((t,k)=>`<button class="opt o${k}" data-k="${k}">${SH[k]} ${esc(t)}</button>`).join('')}</div><p class="center mut" id="st"></p>`);
-    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{c.send({t:'a',q:m.i,v:+b.dataset.k});
-     document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x!==b)x.classList.add('dim')});$('#st').textContent='Jawaban terkirim ✓ menunggu yang lain...'});
-    tmr=setInterval(()=>{tl--;const e=$('#tm');if(e)e.textContent=Math.max(tl,0);if(tl<=0)clearInterval(tmr)},1000)}
-   else if(m.t==='r'){clearInterval(tmr);
-    show(`<div class="big">${m.ok?'🎉':'😅'}</div><h1 class="center">${m.ok?'Benar! +'+m.pts:'Belum tepat'}</h1>
-    ${m.s>1?`<p class="center" style="font-size:1.3rem">🔥 Streak ${m.s}x</p>`:''}
-    <div class="card"><p>${esc(m.x)}</p></div>
-    <div class="card center"><div class="mut">Skor kamu</div><div class="big">${m.total}</div><div>Peringkat ${m.rank} dari ${m.n}</div></div>`)}
-   else if(m.t==='end'){clearInterval(tmr);
-    show(`<div class="big">${m.rank<=3?medal(m.rank-1):'🎮'}</div><h1 class="center">Peringkat ${m.rank}</h1>
-    <div class="card center"><div class="mut">Skor akhir</div><div class="big">${m.total}</div></div>
-    <div class="card"><b>Top 5</b>${rows(m.board,5)}</div><button onclick="location.href=location.pathname">Selesai</button>`)}
-  });
- });
+async function join(code,name){
+ if(!ready())return;clearT();
+ show(`<div class="logo">⏳</div><h2 class="center">Masuk ke game ${esc(code)}...</h2>`);
+ let r;try{r=await api('join',{code,name})}catch(e){return fail(e.message)}
+ const pid=r.pid;let st=null,key='',sent=null,dead=0;
+ async function poll(){try{st=await api('state',{code,pid});off=st.now-Date.now();dead=0}catch(e){if(/tidak ditemukan/i.test(e.message))return fail('Game sudah ditutup.');if(++dead>10)return fail('Koneksi terputus.');return}render()}
+ function myAns(){const me=st.me||{};return sent&&sent.qi===st.qi?sent.v:me.ans}
+ function render(){const a=myAns(),k=st.phase+st.qi+(st.phase==='q'?(a==null?'-n':'-y'):'');if(k!==key){key=k;draw(a)}else upd()}
+ function upd(){const t=$('#tm');if(t&&st.phase==='q')t.textContent=left(st)}
+ function draw(a){const me=st.me||{};
+  if(st.phase==='lobby')show(`<div class="logo">✅</div><h2 class="center">Hai ${esc(me.name||name)}! Kamu sudah masuk.</h2><p class="center mut">Lihat layar dosen, game segera dimulai.</p>`);
+  else if(st.phase==='q'){const q=st.q;
+   show(`<div class="top"><span>Misi ${st.qi+1}/${st.n}</span><span class="tm" id="tm">${left(st)}</span></div><span class="case">${q.e} ${esc(q.c)}</span><h2>${esc(q.q)}</h2>
+   <div class="opts">${q.o.map((t,k)=>`<button class="opt o${k}${a!=null&&k!==a?' dim':''}" data-k="${k}" ${a!=null?'disabled':''}>${SH[k]} ${esc(t)}</button>`).join('')}</div>
+   <p class="center mut">${a!=null?'Jawaban terkirim ✓ menunggu yang lain...':''}</p>`);
+   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const v=+b.dataset.k;sent={qi:st.qi,v};render();api('answer',{code,pid,v}).catch(()=>{})})}
+  else if(st.phase==='reveal'){const ok=me.ok;
+   show(`<div class="big">${ok?'🎉':(me.ans==null?'⏰':'😅')}</div><h1 class="center">${ok?'Benar! +'+me.pts:(me.ans==null?'Waktu habis':'Belum tepat')}</h1>
+   ${me.streak>1?`<p class="center" style="font-size:1.3rem">🔥 Streak ${me.streak}x</p>`:''}
+   <div class="card"><p><b>Jawaban: ${SH[st.a]} ${esc(st.q.o[st.a])}</b></p><p>${esc(st.x)}</p></div>
+   <div class="card center"><div class="mut">Skor kamu</div><div class="big">${me.score}</div><div>Peringkat ${me.rank} dari ${st.np}</div></div>`)}
+  else{clearT();
+   show(`<div class="big">${me.rank<=3?medal(me.rank-1):'🎮'}</div><h1 class="center">Peringkat ${me.rank}</h1>
+   <div class="card center"><div class="mut">Skor akhir</div><div class="big">${me.score}</div></div>
+   <div class="card"><b>Top 5</b>${rows(st.board,5)}</div><button onclick="location.href=location.pathname">Selesai</button>`)}
+ }
+ poll();TM.push(setInterval(poll,2000),setInterval(upd,250));
 }
 home();
 </script></body></html>
