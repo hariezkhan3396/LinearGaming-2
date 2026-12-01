@@ -77,7 +77,7 @@ function home(){
 function host(){
  const code=String(Math.floor(10000+Math.random()*90000)),P={};let qi=-1,timer,deadline=0,open=false;
  const peer=new Peer('linq-'+code);
- peer.on('error',e=>{if(e.type==='unavailable-id')host();else show(`<div class="card"><h2>Gagal terhubung ke server</h2><p class="mut">${esc(e.type)}. Cek internet lalu muat ulang.</p><button onclick="home()">Kembali</button></div>`)});
+ peer.on('error',e=>{if(e.type==='unavailable-id')host();else show(`<div class="card"><h2>Gagal terhubung ke server</h2><p class="mut">${e.type==='browser-incompatible'?'Browser ini memblokir WebRTC (biasanya karena ekstensi privasi/VPN atau pengaturan browser). Coba jendela Incognito (Ctrl+Shift+N), nonaktifkan ekstensi pemblokir WebRTC, atau pakai Edge/Firefox.':esc(e.type)+'. Cek internet lalu muat ulang.'}</p><button onclick="home()">Kembali</button></div>`)});
  peer.on('open',lobby);
  peer.on('connection',c=>{
   c.on('data',m=>{
@@ -136,7 +136,7 @@ function join(code,name){
  const peer=new Peer();let ok=false,tl=0,tmr;
  const fail=m=>show(`<div class="card"><h2>😕 ${esc(m)}</h2><button onclick="home()">Coba lagi</button></div>`);
  setTimeout(()=>{if(!ok)fail('Tidak bisa terhubung. Cek kode game dan internet.')},12000);
- peer.on('error',()=>{if(!ok)fail('Game tidak ditemukan.')});
+ peer.on('error',e=>{if(!ok)fail(e.type==='browser-incompatible'?'Browser memblokir WebRTC. Coba Incognito atau browser lain.':'Game tidak ditemukan.')});
  peer.on('open',()=>{const c=peer.connect('linq-'+code,{reliable:true});
   c.on('open',()=>c.send({t:'join',name}));
   c.on('close',()=>fail('Koneksi terputus.'));
