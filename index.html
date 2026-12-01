@@ -55,6 +55,8 @@ const Q=[
 {c:"Bentuk Tersembunyi: Lahan",e:"🧩",t:35,q:"Kendala lahan: 4y + 8x - 20 = 0 (x ha padi, y ha jagung).\nBerapa titik potong sumbu y?",o:["-2","5","20","4"],a:1,x:"4y = 20 - 8x, y = 5 - 2x. Titik potong sumbu y = 5, gradien = -2."},
 {c:"BOSS: Duel Sewa Traktor",e:"🚜",t:60,q:"Sewa Traktor A: y = 10 + 2x\nSewa Traktor B: y = 4 + 3x (y ratus ribu rupiah, x hari).\nPada hari ke berapa biayanya SAMA?",o:["Hari ke-4","Hari ke-5","Hari ke-6","Hari ke-8"],a:2,x:"10 + 2x = 4 + 3x, maka 6 = x. Di titik ini kedua garis berpotongan! Sebelum hari ke-6, B lebih murah."}
 ];
+const CFG={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
+{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
 const SH=["▲","◆","●","■"],$=s=>document.querySelector(s),app=$('#app'),show=h=>app.innerHTML=h;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const medal=i=>["🥇","🥈","🥉"][i]||(i+1);
@@ -76,7 +78,7 @@ function home(){
 // ====== HOST ======
 function host(){
  const code=String(Math.floor(10000+Math.random()*90000)),P={};let qi=-1,timer,deadline=0,open=false;
- const peer=new Peer('linq-'+code);
+ const peer=new Peer('linq-'+code,CFG);
  peer.on('error',e=>{if(e.type==='unavailable-id')host();else show(`<div class="card"><h2>Gagal terhubung ke server</h2><p class="mut">${e.type==='browser-incompatible'?'Browser ini memblokir WebRTC (biasanya karena ekstensi privasi/VPN atau pengaturan browser). Coba jendela Incognito (Ctrl+Shift+N), nonaktifkan ekstensi pemblokir WebRTC, atau pakai Edge/Firefox.':esc(e.type)+'. Cek internet lalu muat ulang.'}</p><button onclick="home()">Kembali</button></div>`)});
  peer.on('open',lobby);
  peer.on('connection',c=>{
@@ -133,9 +135,9 @@ function host(){
 // ====== PEMAIN ======
 function join(code,name){
  show(`<div class="logo">⏳</div><h2 class="center">Menghubungkan ke game ${esc(code)}...</h2>`);
- const peer=new Peer();let ok=false,tl=0,tmr;
+ const peer=new Peer(undefined,CFG);let ok=false,tl=0,tmr;
  const fail=m=>show(`<div class="card"><h2>😕 ${esc(m)}</h2><button onclick="home()">Coba lagi</button></div>`);
- setTimeout(()=>{if(!ok)fail('Tidak bisa terhubung. Cek kode game dan internet.')},12000);
+ setTimeout(()=>{if(!ok)fail('Tidak bisa terhubung. Cek kode game dan internet.')},20000);
  peer.on('error',e=>{if(!ok)fail(e.type==='browser-incompatible'?'Browser memblokir WebRTC. Coba Incognito atau browser lain.':'Game tidak ditemukan.')});
  peer.on('open',()=>{const c=peer.connect('linq-'+code,{reliable:true});
   c.on('open',()=>c.send({t:'join',name}));
